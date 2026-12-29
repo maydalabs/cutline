@@ -1,0 +1,12 @@
+.DS_Store
+*.private.*
+*.pdf
+.env*
+__pycache__/
+site/Cutline.html
+spot/*.mp4
+spot/*.jpg
+film/*.mp4
+film/*.jpg
+review/
+KITE-*.mp4

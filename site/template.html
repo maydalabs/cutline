@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutline — One line changed. Why render the whole video again? | Mehmet Emin Mayda</title>
+<meta name="description" content="Change the price in a five-scene video ad. Compare the cuts, inspect the scene bytes and download the new MP4. An independent engineering study for Vivideo.">
+<link rel="canonical" href="https://maydalabs.github.io/cutline/">
+<meta property="og:title" content="Cutline | One line changed. Why render the whole video again?">
+<meta property="og:description" content="Watch the 25-second walkthrough, change a price in a video ad and check which scenes you can keep.">
+<meta property="og:image" content="https://maydalabs.github.io/cutline/assets/poster.jpg">
+<meta property="og:type" content="website"><meta property="og:url" content="https://maydalabs.github.io/cutline/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0e1012"><link rel="icon" href="data:,">
+<style>%%CSS%%</style>
+</head>
+<body id="top">
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="logo" viewBox="0 0 38 32"><path d="M12 1h7L7 31H0zm9 0h7l-8 20h-7zm9 0h7l-4 10h-7z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3Q6 2 7.4 2.8L21 11.3Q22 12 21 12.7L7.4 21.2Q6 22 6 21Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="big" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 3v6h6M3 9a9 9 0 1 1 1 8"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" stroke-width="3"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</defs></svg>
+<header class="wrap top"><a class="brand" href="#top"><svg><use href="#logo"/></svg>Cutline</a>
+<nav><a href="#lab">Editor</a><a href="#proof">Under the hood</a><a class="author" href="https://maydalabs.com/" rel="noopener" target="_blank">Mehmet Emin Mayda <svg><use href="#arr"/></svg></a></nav></header>
+<main>
+<section class="hero wrap">
+<div class="copy"><div class="eyebrow"><i></i>Independent study for Vivideo</div>
+<h1>One line changed.<br>Why render the<br><em>whole video again?</em></h1>
+<p>A client drops the price from $29 to $24. It’s in the voiceover, the captions and the final shot. Can we fix all three and keep the footage?</p>
+<a class="cta" href="#lab">Try the edit <svg><use href="#arr"/></svg></a></div>
+<div class="screen">
+<div class="cinema"><video id="feature" preload="none" playsinline poster="%%POSTER%%" aria-label="Cutline, narrated walkthrough" src="%%FEATURE%%"></video>
+<button id="watch" aria-label="Play the 25-second walkthrough"><span><svg><use href="#play"/></svg></span></button></div>
+<div class="cap"><span>01 &nbsp;/&nbsp; THE WALKTHROUGH</span><span>00:25 &nbsp; · &nbsp; CC</span></div>
+</div>
+</section>
+<section class="wrap" id="lab" aria-labelledby="labtitle">
+<div class="sectop"><div><div class="eyebrow"><i></i>02 / Interactive editor</div><h2 id="labtitle">Make the change.</h2></div><button id="reset" class="quiet"><svg><use href="#resetIcon"/></svg>Reset</button></div>
+<div class="bench">
+<div class="stage">
+<div class="viewbar"><div class="tabs" role="group" aria-label="Compare versions"><button aria-pressed="true" id="v1">Original</button><button id="v2" aria-pressed="false" disabled>Edited</button></div><button id="fromStart" class="quiet"><svg><use href="#play"/></svg>Play full ad</button><span id="viewNote" class="micro">V1 / $29</span></div>
+<div class="canvas" id="canvas">
+<video id="ad" aria-label="KITE Blood Orange. Spoken line and price are captioned in the video." preload="auto" playsinline></video>
+<button id="toggleAd" aria-label="Play ad"><span><svg><use href="#play"/></svg></span></button></div>
+<div class="controls">
+<button id="go" aria-label="Play ad"><svg><use href="#play"/></svg></button>
+<span id="time">00:00</span><input type="range" step="0.041666666666666664" value="0" min="0" max="15" id="scrub" aria-label="Position in ad in seconds"><span>00:15</span>
+<button id="volume" aria-label="Mute"><svg><use href="#sound"/></svg></button><button id="expand" aria-label="Full screen"><svg><use href="#big"/></svg></button>
+</div>
+<div class="strip" id="strip" aria-label="Jump to a scene"></div>
+<div class="hint" id="hint">Select a scene to jump to it. Orange marks a new composition.</div>
+</div>
+<div class="desk">
+<div class="brief"><div class="micro">KITE &nbsp;/&nbsp; BLOOD ORANGE</div><span>15s spot</span></div>
+<h3>What needs editing?</h3>
+<label class="option"><input id="price" type="checkbox" checked><span class="box"><svg><use href="#tick"/></svg></span><span class="field">12-pack price<span class="delta">$29 <svg><use href="#arr"/></svg> <b>$24</b></span></span></label>
+<label class="option"><input id="line" type="checkbox"><span class="box"><svg><use href="#tick"/></svg></span><span class="field">Spoken tagline<span class="delta">Made for golden hour. <svg><use href="#arr"/></svg> <b>Cold. Crisp. Citrus.</b></span></span></label>
+<div class="cost">
+<div class="metric"><span id="saving">88% fewer credits</span><a href="#proof">See math ↓</a></div>
+<div class="bar"><span>Full rebuild</span><div><i></i></div><b>100</b></div>
+<div class="bar select"><span>This edit</span><div><i id="meter"></i></div><b id="amount">12</b></div>
+<small>Simulated credits, including the final export.</small>
+</div>
+<div class="action">
+<button class="cta" id="run"><span>Render changes</span><svg><use href="#arr"/></svg></button>
+<a class="cta green" id="download" hidden download><span>Download edited MP4</span><svg><use href="#save"/></svg></a>
+<div class="msg" id="msg" role="status"></div><a class="racejump" href="#late-test" id="jump" hidden>Test a late export ↓</a>
+</div>
+</div>
+</div>
+<div class="simnote"><span class="dot"></span><p><strong>Real MP4, simulated queue.</strong> The browser assembles prepared scenes and a matching audio mix locally. No live model calls. Estimates are illustrative and independent of Vivideo’s pricing and performance.</p></div>
+</section>
+<section id="proof" class="wrap">
+<div class="eyebrow"><i></i>03 / Under the hood</div>
+<h2>What actually changed?</h2>
+<a class="quiet" style="margin-top:12px" href="https://github.com/maydalabs/cutline" target="_blank" rel="noopener">View source and tests on GitHub ↗</a>
+<div class="inspect">
+<div class="bytes"><h3 id="byteTitle">Compare the scenes</h3><p id="byteText"></p>
+<div class="gridTable" id="comparison"></div>
+<div class="hashNote">First 10 characters of each scene’s SHA-256 digest. The comparison checks the full encoded video bytes. Audio is a separate track.</div>
+<button class="quiet" id="receipt"><svg><use href="#save"/></svg>Save comparison JSON</button>
+</div>
+<div class="math"><h3>Where the credits go</h3>
+<div class="summary" id="total"></div><div class="rows" id="rows"></div>
+<small id="model"></small></div>
+</div>
+<div class="test" id="late-test"><div><h3>What if the old export arrives late?</h3><p id="race" aria-live="polite">Finish an edit above, then send the original export back to the queue.</p></div>
+<button disabled class="outline" id="late">Deliver v1 again <svg><use href="#arr"/></svg></button></div>
+<details id="assumptions"><summary>When would you need to rebuild more?</summary>
+<p>Here, price lives on its own layer. If it were printed on the can, the affected footage would also need to change. If the new voiceover ran long, I’d check the cut length, music and caption timing before trusting a cached scene.</p>
+<p>This example uses compatible H.264 scenes with a keyframe at each boundary. It repackages the video samples, a complete AAC mix and an MP4 header prepared for that exact combination. A general editor would need to check compatibility and build the timing and offset tables for each new cut.</p></details>
+<details><summary>How does the queue protect a revision?</summary>
+<p>A field change marks the jobs that read it. Any job that depends on them also runs once. Jobs with all inputs ready can run together. Each result carries a revision and attempt number. Old deliveries are ignored, and the queue changes the current cut only when its final export succeeds.</p>
+<p>Each comparison starts fresh from the same original. This queue lives in one browser tab. In production I’d check the revision and attempt in the same database transaction that updates the output, and give billing its own deduplication key.</p></details>
+</section>
+</main>
+<footer class="wrap"><div><strong>Mehmet Emin Mayda</strong><span>Independent prototype · KITE is a fictional brand.</span></div><a href="#top">Back to top ↑</a></footer>
+%%LIBRARY%%
+<script>
+(()=>{
+'use strict';
+const thumbs=%%THUMBS%%, subtitles=%%VTT%%;
+%%ENGINE%%
+%%APP%%
+})();
+</script>
+</body>
+</html>

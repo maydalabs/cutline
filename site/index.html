@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutline — One line changed. Why render the whole video again? | Mehmet Emin Mayda</title>
+<meta name="description" content="Change the price in a five-scene video ad. Compare the cuts, inspect the scene bytes and download the new MP4. An independent engineering study for Vivideo.">
+<link rel="canonical" href="https://maydalabs.github.io/cutline/">
+<meta property="og:title" content="Cutline | One line changed. Why render the whole video again?">
+<meta property="og:description" content="Watch the 25-second walkthrough, change a price in a video ad and check which scenes you can keep.">
+<meta property="og:image" content="https://maydalabs.github.io/cutline/assets/poster.jpg">
+<meta property="og:type" content="website"><meta property="og:url" content="https://maydalabs.github.io/cutline/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0e1012"><link rel="icon" href="data:,">
+<style>@font-face{font-family:Manrope;src:url('assets/manrope.woff2') format('woff2');font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--bg:#0e1012;--paper:#fff9e9;--accent:#ff6a48;--muted:#afb1b5;--dim:#979b9f;--rim:#303236;--pad:clamp(20px,2.6vw,38px);--mint:#bcf3a2;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--paper);font:500 16px/1.55 Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible,.option:has(:focus-visible){outline:3px solid #9cdcfb;outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{width:min(91%,1216px);margin:0 auto}
+button,a,input,summary{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,a{color:inherit;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:8px;transition:color .16s,background .16s,transform .16s}
+button:disabled{opacity:.42;cursor:default}button:not(:disabled):active,.cta:active{transform:scale(.98)}
+strong,b{font-weight:800}svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}.sprites{position:absolute;width:0;height:0}
+.top,nav,.sectop,.cap,.viewbar,.brief,.metric,.test,footer,.summary{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top{height:85px;border-bottom:1px solid var(--rim)}
+.brand{font-size:27px;letter-spacing:-1.6px;font-weight:800}.brand svg{width:32px;height:30px;color:var(--accent)}
+nav{gap:36px}nav,.quiet,.outline,footer a{font-weight:700;font-size:14px;letter-spacing:-.02em}
+nav a:not(.author),.quiet,footer a{color:var(--muted)}
+.author{border-left:1px solid var(--rim);padding-left:32px}.author svg{transform:rotate(-45deg);color:var(--accent);width:16px}
+nav a:hover,.quiet:hover,footer a:hover,.metric a:hover,summary:hover{color:var(--accent)}
+.hero{display:grid;grid-template-columns:.89fr 1.11fr;gap:4.3%;align-items:center;padding:clamp(58px,6.7vw,102px) 0}
+.eyebrow,.cap,.micro,.hash,.scene small,.brief span,.badge{font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.085em;color:var(--muted)}
+.eyebrow{display:flex;align-items:center;gap:11px;color:var(--accent);letter-spacing:.105em}
+.eyebrow i{display:inline-block;width:23px;height:2px;background:currentColor}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:800;letter-spacing:-.064em;line-height:1.06}
+h1{font-size:clamp(34px,4.18vw,56px);margin:22px 0;line-height:1.085}
+em{font-style:normal;color:var(--accent)}p{color:#bdbfc3;letter-spacing:-.014em}.copy p{max-width:444px;font-size:clamp(15px,1.2vw,17px);line-height:1.62;text-wrap:pretty}
+.cta{background:var(--accent);color:#151212;border-radius:9px;min-height:52px;padding:0 22px;gap:18px;font-size:16px;letter-spacing:-.023em;font-weight:800}
+.copy .cta{margin-top:29px}.copy .cta svg{transform:rotate(90deg)}
+.cta:not(:disabled):hover{background:#ff8568}.cta.green{background:var(--mint)}.cta.green:hover{background:#daffcb}
+.screen,.stage,.desk,.field,.inspect>div{min-width:0}
+.cinema,.canvas{isolation:isolate;position:relative;background:#080a0c;aspect-ratio:16/9;overflow:hidden;border-radius:14px}
+.cinema{box-shadow:0 20px 55px #0003,0 0 0 1px #fff2}
+video{width:100%;height:100%;display:block;object-fit:contain;position:absolute;inset:0}
+#watch,#toggleAd{position:absolute;inset:0;width:100%;height:100%;justify-content:end;align-items:end;padding:4%}
+#watch span,#toggleAd span{border-radius:50%;display:grid;place-items:center;width:clamp(48px,5vw,68px);aspect-ratio:1;background:var(--paper);color:#101214;box-shadow:0 4px 20px #0004;transition:transform .2s}
+#watch svg,#toggleAd svg{width:40%;height:40%}#watch:hover span,#toggleAd:hover span{transform:scale(1.09)}
+.cap{padding-top:15px;color:var(--dim)}
+#lab,#proof{border-top:1px solid var(--rim);padding:54px 0 78px;scroll-margin-top:12px}
+h2{font-size:clamp(34px,3.5vw,50px);margin-top:13px}
+.sectop{margin-bottom:30px;align-items:end}.quiet{padding:6px 0}.quiet svg{width:17px}
+.bench{display:grid;grid-template-columns:1.36fr 1fr;border:1px solid #37393d;border-radius:20px;overflow:hidden;background:#16181b}
+.stage{padding:var(--pad);background:#131518;display:flex;flex-flow:column;justify-content:center}
+.viewbar{margin-bottom:16px}.tabs{display:inline-flex;background:#080a0d;border:1px solid var(--rim);border-radius:9px;padding:3px;gap:2px}.tabs button{padding:6px 17px;color:var(--muted);border-radius:6px;font-weight:700;font-size:14px;letter-spacing:-.02em}
+.tabs [aria-pressed=true]{background:#33363b;color:var(--paper)}
+.tabs #v2[aria-pressed=true]{background:var(--mint);color:#152117}
+.canvas{border-radius:9px}#toggleAd{justify-content:center;align-items:center}#toggleAd span{width:55px;color:var(--paper);background:#0e1012db;border:1px solid #fff7}
+#toggleAd.playing span,#toggleAd.inspecting span{opacity:0}
+.canvas:has(:focus-visible){outline:2px solid #9cdcfb;outline-offset:3px}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 0 17px;font:12px var(--mono);color:var(--muted)}
+.controls button{color:var(--paper);height:31px;min-width:23px}
+.controls input{flex:1;min-width:50px;accent-color:var(--accent);margin:0}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.scene{display:block;overflow:hidden;position:relative;text-align:left;color:var(--muted)}
+.scene img{display:block;width:100%;border-radius:5px;aspect-ratio:16/9}
+.scene[aria-current=true] img,.scene:hover img{outline:2px solid var(--paper);outline-offset:-2px}
+.scene span{position:absolute;top:5px;left:5px;background:#0c0c0de8;color:#fff;font:600 10px var(--mono);padding:3px 5px;border-radius:3px}
+.scene.dirty span{color:#100e0d;background:var(--accent)}
+.scene small{display:block;font-weight:500;font-size:10px;letter-spacing:.035em;margin-top:7px;text-align:center}
+.scene.dirty small{color:#ff8d71}.scene.ready small{color:var(--mint)}
+.hint,small,.msg,.hashNote{color:var(--muted);font-size:13px;line-height:1.55;display:block}
+.hint{margin-top:15px}
+.desk{padding:var(--pad);border-left:1px solid var(--rim);display:flex;flex-direction:column;justify-content:center}
+.brief span{letter-spacing:.035em}.brief{margin-bottom:12px}.brief .micro{color:#ff9775}
+h3{font-size:clamp(22px,2.05vw,29px);letter-spacing:-.048em;line-height:1.2}
+.desk h3{margin-bottom:20px}
+.option{display:flex;align-items:center;gap:14px;cursor:pointer;border-radius:10px;padding:14px;border:1px solid #393b3d;background:#1d1f22;position:relative}
+.option+.option{margin-top:10px}.option input{opacity:0;position:absolute;top:50%;margin:0;width:20px;height:20px;transform:translateY(-50%)}
+.option:has(:checked){background:#2c201d;border-color:#e97452}
+.option:hover{border-color:var(--muted)}.option:has(:disabled){cursor:default}
+.box{width:21px;height:21px;flex:none;border:1px solid #787b80;border-radius:5px;display:grid;place-items:center;color:transparent}
+:checked+.box{border-color:var(--accent);background:var(--accent);color:#15130e}
+.field{font-size:15px;font-weight:800;letter-spacing:-.015em}
+.delta{display:block;font-size:13px;line-height:1.6;color:var(--muted);font-weight:500;margin-top:3px;text-wrap:balance}
+.delta svg{width:15px;height:15px;margin:0 3px}.delta b{color:var(--paper);white-space:nowrap}
+.cost{margin:24px 0 22px;padding-top:20px;border-top:1px solid var(--rim)}
+.metric{font-size:18px;letter-spacing:-.04em;font-weight:800;margin-bottom:12px}.metric span{color:var(--mint)}.metric a{font:600 13px Manrope;color:var(--muted);letter-spacing:-.01em}
+.bar{display:grid;grid-template-columns:86px 1fr 32px;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin-bottom:7px}.bar b{text-align:right;font:600 13px var(--mono)}
+.bar div{height:13px;background:#333539;mask:repeating-linear-gradient(to right,black 0 4px,transparent 4px 6px)}.bar i{display:block;height:100%;background:#aaaaaa}.bar.select{color:var(--paper)}#meter{background:var(--accent);transition:width .26s}
+.cost small{margin-top:9px;font-size:12px}.action .cta{width:100%}.msg{text-align:center;margin-top:9px;min-height:20px}
+.simnote{display:flex;gap:10px;margin:17px 0 0}.simnote p{font-size:13px;color:var(--muted);max-width:900px}.dot{width:7px;height:7px;background:var(--mint);border-radius:50%;margin-top:7px;flex:none}
+.simnote strong{color:var(--paper)}
+.inspect{display:grid;grid-template-columns:1.14fr 1fr;gap:7%;margin:39px 0}.inspect h3,.test h3{font-size:23px}.inspect p,.test p,details p{font-size:15px;margin-top:11px;text-wrap:pretty}
+.gridTable,.rows{display:grid;align-items:center;margin:15px 0;grid-template-columns:1.1fr 1fr 1fr auto}
+.gridTable>*{padding:10px 0} .gridTable>*,.rows>*{border-bottom:1px solid var(--rim);font-size:14px}
+.gridTable .hash{font-size:12px;color:#ccc;letter-spacing:0;text-transform:none;line-height:21.7px}
+.gridTable .badge,.gridTable .micro,.rows .micro{font:600 11px/21.7px var(--mono);letter-spacing:.02em}
+.badge{text-align:right;color:var(--mint)}.badge.diff{color:#ff8b66}
+#receipt{margin-top:14px}.summary{margin-top:10px;font-weight:800;color:var(--accent);font-size:16px;letter-spacing:-.02em}
+.rows{grid-template-columns:1fr 64px 64px}.rows>*{padding:7px 0}.num{text-align:right;font:14px/21.7px var(--mono)}.num.edited{color:var(--accent)}
+.test{padding:26px 28px;background:#191b1c;border-radius:12px;border:1px solid var(--rim);margin-bottom:30px}
+.test p{max-width:700px}.test.success{border-color:#bcf3a280}.success p{color:var(--mint)}
+.outline{flex:none;border:1px solid #787b80;border-radius:9px;padding:13px 17px;color:var(--paper)}
+.outline:enabled:hover{background:#323538}
+details{border-bottom:1px solid var(--rim);padding:20px 0}summary{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700;letter-spacing:-.02em;gap:20px;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'+';font:22px var(--mono);color:var(--accent)}details[open] summary:after{content:'−'}details p{max-width:78ch}
+footer{padding:0 0 42px}footer span{display:block;color:var(--muted);font-size:13px;margin-top:4px}footer a{flex:none}
+@media(max-width:1020px){
+.bench{grid-template-columns:1.18fr 1fr}.stage,.desk{padding:22px}.hero{gap:3%}.inspect{gap:4%}.delta{font-size:12px}.viewbar .micro{font-size:10px}.gridTable .hash{font-size:11px}.strip{gap:5px}.eyebrow{font-size:10px}.bar{gap:6px}
+}
+@media(max-width:840px){
+.wrap{width:min(91%,650px)}.top{height:70px}nav{gap:17px}.author{padding-left:16px}
+.hero,.bench,.inspect{grid-template-columns:100%;gap:0}.hero{padding:48px 0}.screen{margin-top:35px}.copy h1{font-size:clamp(31px,8.8vw,58px)}.copy p{max-width:500px;font-size:16px}.copy .cta{margin-top:22px}
+.desk{border-left:0;border-top:1px solid var(--rim)}.inspect{gap:36px}.stage,.desk{padding:var(--pad)}.test{align-items:start;flex-direction:column}.delta{font-size:14px}.scene small{font-size:10px}
+#lab,#proof{padding:40px 0 52px}.sectop{margin-bottom:21px}.desk h3{margin-bottom:17px}.option{padding:13px}
+}
+@media(max-width:570px){
+:root{--pad:16px}.top .author{display:none}nav a{font-size:13px}.brand{font-size:23px}.brand svg{width:26px}
+.hero{padding:38px 0}.copy h1{margin:18px 0;font-size:9.2vw}.copy p{font-size:15px}.cap,.eyebrow{font-size:10px}.cap{padding-top:11px}.cinema,.bench{border-radius:13px}
+.controls{gap:7px;font-size:11px;padding:6px 0 10px}.controls button{min-width:20px}.stage{padding:13px}
+.viewbar{gap:6px;margin-bottom:12px}.tabs button{padding:7px 10px;font-size:13px}.tabs{padding:2px}
+.scene span{font-size:9px;top:3px;left:3px;padding:2px 3px}.scene small{font-size:9px}
+.hint,.msg,.hashNote,.simnote p{font-size:12px}.hint{margin:9px 0 3px}.desk{padding:22px 15px}
+.delta{font-size:12px}.cost{margin:19px 0 15px}.metric{font-size:17px}.option{gap:11px}
+.inspect{margin-top:25px}.gridTable>*{font-size:12px;line-height:20px}.gridTable .hash{font-size:10px;line-height:20px}
+.gridTable .badge,.gridTable .micro{font-size:9px;line-height:20px;letter-spacing:0}.test{padding:20px}.gridTable{grid-template-columns:1fr 1.13fr 1.1fr auto}
+footer{align-items:flex-start;gap:10px}.inspect p,.test p,details p{font-size:14px}.outline{width:100%}.sectop{gap:5px}h2{font-size:clamp(26px,7.7vw,36px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+#fromStart{color:var(--paper);margin-left:auto;font-size:13px;gap:5px}#fromStart:hover{color:var(--accent)}#fromStart svg{width:15px}
+#viewNote{border-left:1px solid var(--rim);padding-left:15px}
+#late-test{scroll-margin-top:90px}
+.action{text-align:center}.racejump{color:var(--mint);font-size:13px;font-weight:700;margin-top:8px}.racejump:hover{text-decoration:underline}
+@media(max-width:1040px) and (min-width:841px),(max-width:470px){.viewbar{flex-wrap:wrap;gap:6px 8px}#fromStart{font-size:12px}#viewNote{border:0;padding-left:0;white-space:nowrap}.tabs button{padding:6px 10px}}
+@media(max-width:399px){#viewNote{display:none}}
+/*
+Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+*/
+</style>
+</head>
+<body id="top">
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="logo" viewBox="0 0 38 32"><path d="M12 1h7L7 31H0zm9 0h7l-8 20h-7zm9 0h7l-4 10h-7z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3Q6 2 7.4 2.8L21 11.3Q22 12 21 12.7L7.4 21.2Q6 22 6 21Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="big" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 3v6h6M3 9a9 9 0 1 1 1 8"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" stroke-width="3"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</defs></svg>
+<header class="wrap top"><a class="brand" href="#top"><svg><use href="#logo"/></svg>Cutline</a>
+<nav><a href="#lab">Editor</a><a href="#proof">Under the hood</a><a class="author" href="https://maydalabs.com/" rel="noopener" target="_blank">Mehmet Emin Mayda <svg><use href="#arr"/></svg></a></nav></header>
+<main>
+<section class="hero wrap">
+<div class="copy"><div class="eyebrow"><i></i>Independent study for Vivideo</div>
+<h1>One line changed.<br>Why render the<br><em>whole video again?</em></h1>
+<p>A client drops the price from $29 to $24. It’s in the voiceover, the captions and the final shot. Can we fix all three and keep the footage?</p>
+<a class="cta" href="#lab">Try the edit <svg><use href="#arr"/></svg></a></div>
+<div class="screen">
+<div class="cinema"><video id="feature" preload="none" playsinline poster="assets/poster.jpg" aria-label="Cutline, narrated walkthrough" src="assets/Cutline.mp4"></video>
+<button id="watch" aria-label="Play the 25-second walkthrough"><span><svg><use href="#play"/></svg></span></button></div>
+<div class="cap"><span>01 &nbsp;/&nbsp; THE WALKTHROUGH</span><span>00:25 &nbsp; · &nbsp; CC</span></div>
+</div>
+</section>
+<section class="wrap" id="lab" aria-labelledby="labtitle">
+<div class="sectop"><div><div class="eyebrow"><i></i>02 / Interactive editor</div><h2 id="labtitle">Make the change.</h2></div><button id="reset" class="quiet"><svg><use href="#resetIcon"/></svg>Reset</button></div>
+<div class="bench">
+<div class="stage">
+<div class="viewbar"><div class="tabs" role="group" aria-label="Compare versions"><button aria-pressed="true" id="v1">Original</button><button id="v2" aria-pressed="false" disabled>Edited</button></div><button id="fromStart" class="quiet"><svg><use href="#play"/></svg>Play full ad</button><span id="viewNote" class="micro">V1 / $29</span></div>
+<div class="canvas" id="canvas">
+<video id="ad" aria-label="KITE Blood Orange. Spoken line and price are captioned in the video." preload="auto" playsinline></video>
+<button id="toggleAd" aria-label="Play ad"><span><svg><use href="#play"/></svg></span></button></div>
+<div class="controls">
+<button id="go" aria-label="Play ad"><svg><use href="#play"/></svg></button>
+<span id="time">00:00</span><input type="range" step="0.041666666666666664" value="0" min="0" max="15" id="scrub" aria-label="Position in ad in seconds"><span>00:15</span>
+<button id="volume" aria-label="Mute"><svg><use href="#sound"/></svg></button><button id="expand" aria-label="Full screen"><svg><use href="#big"/></svg></button>
+</div>
+<div class="strip" id="strip" aria-label="Jump to a scene"></div>
+<div class="hint" id="hint">Select a scene to jump to it. Orange marks a new composition.</div>
+</div>
+<div class="desk">
+<div class="brief"><div class="micro">KITE &nbsp;/&nbsp; BLOOD ORANGE</div><span>15s spot</span></div>
+<h3>What needs editing?</h3>
+<label class="option"><input id="price" type="checkbox" checked><span class="box"><svg><use href="#tick"/></svg></span><span class="field">12-pack price<span class="delta">$29 <svg><use href="#arr"/></svg> <b>$24</b></span></span></label>
+<label class="option"><input id="line" type="checkbox"><span class="box"><svg><use href="#tick"/></svg></span><span class="field">Spoken tagline<span class="delta">Made for golden hour. <svg><use href="#arr"/></svg> <b>Cold. Crisp. Citrus.</b></span></span></label>
+<div class="cost">
+<div class="metric"><span id="saving">88% fewer credits</span><a href="#proof">See math ↓</a></div>
+<div class="bar"><span>Full rebuild</span><div><i></i></div><b>100</b></div>
+<div class="bar select"><span>This edit</span><div><i id="meter"></i></div><b id="amount">12</b></div>
+<small>Simulated credits, including the final export.</small>
+</div>
+<div class="action">
+<button class="cta" id="run"><span>Render changes</span><svg><use href="#arr"/></svg></button>
+<a class="cta green" id="download" hidden download><span>Download edited MP4</span><svg><use href="#save"/></svg></a>
+<div class="msg" id="msg" role="status"></div><a class="racejump" href="#late-test" id="jump" hidden>Test a late export ↓</a>
+</div>
+</div>
+</div>
+<div class="simnote"><span class="dot"></span><p><strong>Real MP4, simulated queue.</strong> The browser assembles prepared scenes and a matching audio mix locally. No live model calls. Estimates are illustrative and independent of Vivideo’s pricing and performance.</p></div>
+</section>
+<section id="proof" class="wrap">
+<div class="eyebrow"><i></i>03 / Under the hood</div>
+<h2>What actually changed?</h2>
+<a class="quiet" style="margin-top:12px" href="https://github.com/maydalabs/cutline" target="_blank" rel="noopener">View source and tests on GitHub ↗</a>
+<div class="inspect">
+<div class="bytes"><h3 id="byteTitle">Compare the scenes</h3><p id="byteText"></p>
+<div class="gridTable" id="comparison"></div>
+<div class="hashNote">First 10 characters of each scene’s SHA-256 digest. The comparison checks the full encoded video bytes. Audio is a separate track.</div>
+<button class="quiet" id="receipt"><svg><use href="#save"/></svg>Save comparison JSON</button>
+</div>
+<div class="math"><h3>Where the credits go</h3>
+<div class="summary" id="total"></div><div class="rows" id="rows"></div>
+<small id="model"></small></div>
+</div>
+<div class="test" id="late-test"><div><h3>What if the old export arrives late?</h3><p id="race" aria-live="polite">Finish an edit above, then send the original export back to the queue.</p></div>
+<button disabled class="outline" id="late">Deliver v1 again <svg><use href="#arr"/></svg></button></div>
+<details id="assumptions"><summary>When would you need to rebuild more?</summary>
+<p>Here, price lives on its own layer. If it were printed on the can, the affected footage would also need to change. If the new voiceover ran long, I’d check the cut length, music and caption timing before trusting a cached scene.</p>
+<p>This example uses compatible H.264 scenes with a keyframe at each boundary. It repackages the video samples, a complete AAC mix and an MP4 header prepared for that exact combination. A general editor would need to check compatibility and build the timing and offset tables for each new cut.</p></details>
+<details><summary>How does the queue protect a revision?</summary>
+<p>A field change marks the jobs that read it. Any job that depends on them also runs once. Jobs with all inputs ready can run together. Each result carries a revision and attempt number. Old deliveries are ignored, and the queue changes the current cut only when its final export succeeds.</p>
+<p>Each comparison starts fresh from the same original. This queue lives in one browser tab. In production I’d check the revision and attempt in the same database transaction that updates the output, and give billing its own deduplication key.</p></details>
+</section>
+</main>
+<footer class="wrap"><div><strong>Mehmet Emin Mayda</strong><span>Independent prototype · KITE is a fictional brand.</span></div><a href="#top">Back to top ↑</a></footer>
+<script src="assets/library.js"></script>
+<script>
+(()=>{
+'use strict';
+const thumbs={"1": "assets/1.jpg", "2": "assets/2.jpg", "3-24": "assets/3-24.jpg", "3-29": "assets/3-29.jpg", "4": "assets/4.jpg", "5-24": "assets/5-24.jpg", "5-29": "assets/5-29.jpg"}, subtitles="WEBVTT\n\n00:00:00.180 --> 00:00:02.990\nOne price changed. Twenty-nine to twenty-four.\n\n00:00:03.400 --> 00:00:05.730\nWhy render the whole ad again?\n\n00:00:06.000 --> 00:00:07.380\nKeep all five clips.\n\n00:00:07.550 --> 00:00:10.680\nUpdate the voice, the captions, and the price card.\n\n00:00:11.130 --> 00:00:13.850\nRebuild two scenes. Export the whole cut.\n\n00:00:14.120 --> 00:00:17.120\nIn this simulation, that's twelve credits instead of a hundred.\n\n00:00:17.600 --> 00:00:19.640\nAnd if the old render arrives late?\n\n00:00:19.820 --> 00:00:21.870\nBlock it. Keep the right price.\n\n00:00:22.480 --> 00:00:24.400\nNow try the edit yourself.\n";
+// Cutline • deterministic planning and delivery model. No clocks or I/O.
+const base = Object.freeze({price: 29, line: 'Made for golden hour.'})
+
+function cutInputs(patch, fallback) {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+    throw new TypeError('Expected a price or line edit.')
+  }
+  const {price, line} = {...fallback, ...patch}
+  if (!Number.isInteger(price) || price < 10 || price > 99) {
+    throw new RangeError('Price must be a whole number from 10 to 99.')
+  }
+  if (typeof line !== 'string' || Array.from(line).length > 40) {
+    throw new RangeError('Use up to 40 characters for the line.')
+  }
+  return Object.freeze({price, line})
+}
+
+// [id, credits, seconds, upstream jobs, directly referenced fields].
+// The voice supplies timing for captions. Clip 5 contains no baked-in price.
+const cutScenes = [1, 2, 3, 4, 5]
+const cutGraph = [
+  ...cutScenes.map(i => ['clip'+i, 17, 34, [], []]),
+  ['voice3',    4, 5, [], ['price', 'line']],
+  ['captions3', 1, 1, ['voice3'], ['price', 'line']],
+  ['price5',    2, 2, [], ['price']],
+  ['mix1', 1, 2, ['clip1'], []],
+  ['mix2', 1, 2, ['clip2'], []],
+  ['mix3', 1, 2, ['clip3', 'voice3', 'captions3'], []],
+  ['mix4', 1, 2, ['clip4'], []],
+  ['mix5', 1, 2, ['clip5', 'price5'], []],
+  ['export', 3, 4, cutScenes.map(i => 'mix'+i), []]
+]
+
+// Each dirty job starts when its slowest dirty dependency finishes.
+// A clean dependency is already available from the last published cut.
+function scheduleCut(inputs = null) {
+  const scheduled = new Map()
+  for (const [id, cost, seconds, deps, reads] of cutGraph) {
+    if (inputs && !reads.some(k => inputs.has(k)) && !deps.some(k => scheduled.has(k))) continue
+    const start = Math.max(0, ...deps.map(k => scheduled.get(k)?.end ?? 0))
+    const job = {id, cost, seconds, deps: Object.freeze(deps), start, end: start + seconds}
+    scheduled.set(id, Object.freeze(job))
+  }
+  return Object.freeze([...scheduled.values()])
+}
+
+const catalog = scheduleCut()
+const cutById = new Map(catalog.map(job => [job.id, job]))
+const cutCredits = jobs => jobs.reduce((sum, job) => sum + job.cost, 0)
+
+function plan(from, to) {
+  const before = cutInputs(from, base)
+  const after = cutInputs(to, before)
+  const fields = new Set(Object.keys(base).filter(k => before[k] !== after[k]))
+  const jobs = scheduleCut(fields)
+  const changed = jobs.map(job => job.id)
+  return Object.freeze({
+    changed: Object.freeze(changed),
+    cost: cutCredits(jobs),
+    seconds: jobs.at(-1)?.end ?? 0,
+    fullCost: cutCredits(catalog),
+    fullSeconds: cutById.get('export').end,
+    scenes: Object.freeze(cutScenes.filter(i => changed.includes('mix'+i))),
+    jobs
+  })
+}
+
+class Queue {
+  #rev = 1
+  #live
+  #target
+  #plan
+  #tasks = new Map()
+
+  constructor(initial = base) {
+    this.#live = this.#target = cutInputs(initial, base)
+    this.#plan = plan(this.#live, this.#target)
+  }
+
+  get rev() { return this.#rev }
+  get live() { return this.#live }
+  get target() { return this.#target }
+  get plan() { return this.#plan }
+  get status() {
+    if (!this.#tasks.size) return 'idle'
+    if (this.#tasks.get('export').result === 'done') return 'ready'
+    for (const task of this.#tasks.values()) if (task.result === 'failed') return 'failed'
+    return 'running'
+  }
+
+  edit(patch) {
+    const next = cutInputs(patch, this.#target)
+    const same = Object.keys(base).every(k => next[k] === this.#target[k])
+    if (same && this.status !== 'ready') return this.#rev
+
+    // Never reuse partial results from an abandoned branch, even on A → B → A.
+    const pending = plan(this.#live, next)
+    this.#tasks = new Map(pending.changed.map(id => [id, {attempt: 1, result: null}]))
+    this.#plan = pending
+    this.#target = next
+    return ++this.#rev
+  }
+
+  state(id) {
+    const job = cutById.get(id)
+    if (!job) return undefined
+    const task = this.#tasks.get(id)
+    if (!task) return 'kept'
+    if (task.result) return task.result
+    const valid = job.deps.every(k => !this.#tasks.has(k) || this.#tasks.get(k).result === 'done')
+    return valid ? 'ready' : 'waiting'
+  }
+
+  ready() {
+    const tickets = []
+    for (const [id, task] of this.#tasks) {
+      if (this.state(id) === 'ready') {
+        tickets.push(Object.freeze({id, rev: this.#rev, attempt: task.attempt}))
+      }
+    }
+    return tickets
+  }
+
+  complete(token) { return this.#settle(token, 'done') }
+  fail(token) { return this.#settle(token, 'failed') }
+
+  #settle(token, result) {
+    if (!token || !Number.isSafeInteger(token.rev) || !Number.isSafeInteger(token.attempt)) return 'blocked'
+    const {id, rev, attempt} = token
+    if (rev !== this.#rev) return 'stale'
+    const task = this.#tasks.get(id)
+    if (!task) return 'blocked'
+    if (attempt !== task.attempt) return 'stale'
+    if (task.result) return 'duplicate'
+    if (this.state(id) !== 'ready') return 'blocked'
+
+    task.result = result
+    if (result === 'failed') return 'failed'
+    if (id !== 'export') return 'accepted'
+    this.#live = this.#target
+    return 'published'
+  }
+
+  retry(id) {
+    const task = this.#tasks.get(id)
+    if (task?.result !== 'failed') return 'blocked'
+    task.attempt++
+    task.result = null
+    return 'retry'
+  }
+}
+
+const $ = id => document.getElementById(id)
+const feature=$('feature'), ad=$('ad'), videoURLs=new Map(), chunks=new Map()
+const subTrack=document.createElement('track')
+Object.assign(subTrack,{kind:'captions',label:'English',srclang:'en',src:URL.createObjectURL(new Blob([subtitles],{type:'text/vtt'}))})
+feature.append(subTrack)
+$('watch').onclick=()=>{
+  $('watch').hidden=true
+  feature.controls=true
+  feature.play().catch(()=>{})
+}
+feature.addEventListener('play',()=>ad.pause())
+feature.addEventListener('ended',()=>{feature.controls=false; feature.load(); $('watch').hidden=false})
+const lineB='Cold. Crisp. Citrus.'
+const names=['Opening','Citrus','Voice','Chill','Offer']
+const cardTimes=[1,4.2,6,10.3,13.5]
+const onlyLine=k=>k==='29b'
+const code=edit=>String(edit.price)+(edit.line===lineB?'b':'')
+const pad=x=>String(Math.floor(x)).padStart(2,'0')
+const clock=t=>'00:'+pad(t)
+const setIcon=(id,ref,label)=>{
+  $(id).querySelector('use').setAttribute('href','#'+ref)
+  $(id).setAttribute('aria-label',label)
+}
+function getChunk(k){
+  if(!chunks.has(k)){
+    const str=atob(library.bank[k]), raw=new Uint8Array(str.length)
+    for(let i=0;i<raw.length;i++) raw[i]=str.charCodeAt(i)
+    chunks.set(k,raw)
+  }
+  return chunks.get(k)
+}
+function movie(key){
+  if(!videoURLs.has(key)){
+    const bits=library.recipes[key].map(getChunk)
+    videoURLs.set(key,URL.createObjectURL(new Blob(bits,{type:'video/mp4'})))
+  }
+  return videoURLs.get(key)
+}
+function compare(key){
+  return names.map((name,i)=>{
+    const a=library.recipes['29'][i+1], b=library.recipes[key][i+1]
+    const x=getChunk(a), y=getChunk(b)
+    return {scene:i+1, name, identical:x.length===y.length && x.every((n,j)=>n===y[j]),
+      original:library.sha256[a], edit:library.sha256[b], bytes:y.length}
+  })
+}
+let queue, current='', target, quote, check, delivery, elapsed=0, frameToShow=13.5
+let switching=false, wantPlay=false
+const isPlaying=()=>switching?wantPlay:!ad.paused
+const buttons=names.map((name,i)=>{
+  const b=document.createElement('button')
+  b.className='scene'
+  b.innerHTML='<img alt=""><span>'+pad(i+1)+'</span><small></small>'
+  b.onclick=()=>{seek(cardTimes[i]); if(i===2) playAd()}
+  $('strip').append(b)
+  return b
+})
+function sceneAt(t){
+  const n=Math.min(4,Math.floor(t/3))
+  buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===n)))
+  $('time').textContent=clock(t)
+  $('scrub').value=t
+  $('scrub').setAttribute('aria-valuetext',clock(t)+' of 00:15, '+names[n])
+}
+function seek(t){
+  frameToShow=t
+  if(!switching) ad.currentTime=t
+  $('toggleAd').classList.add('inspecting')
+  sceneAt(t)
+}
+function playAd(){
+  feature.pause()
+  if(ad.ended || (!switching && ad.currentTime>=14.99)) seek(0)
+  wantPlay=true
+  ad.play().catch(err=>{if(err.name!=='AbortError') wantPlay=false})
+}
+function toggleAd(){
+  if(isPlaying()){wantPlay=false;ad.pause()}else playAd()
+}
+ad.onloadedmetadata=()=>{
+  switching=false
+  ad.currentTime=frameToShow
+  sceneAt(frameToShow)
+}
+ad.ontimeupdate=()=>{if(!switching) sceneAt(ad.currentTime)}
+function syncButtons(){
+  const playing=!ad.paused && !ad.ended
+  const label=playing?'Pause ad':'Play ad'
+  $('toggleAd').classList.toggle('playing',playing)
+  setIcon('go',playing?'pause':'play',label)
+  $('toggleAd').setAttribute('aria-label',label)
+}
+ad.onplay=()=>{feature.pause();syncButtons()}
+ad.onpause=ad.oncanplay=ad.onemptied=syncButtons
+ad.onended=()=>{$('toggleAd').classList.remove('inspecting')}
+ad.onerror=()=>{$('hint').textContent='Playback unavailable. Open in a browser with H.264 and AAC support.'}
+$('fromStart').onclick=()=>{seek(0);playAd()}
+$('go').onclick=$('toggleAd').onclick=toggleAd
+$('volume').onclick=()=>{ad.muted=!ad.muted}
+ad.onvolumechange=()=>setIcon('volume',ad.muted?'mute':'sound',ad.muted?'Unmute':'Mute')
+$('scrub').oninput=e=>seek(+e.target.value)
+if(!ad.requestFullscreen && !ad.webkitEnterFullscreen) $('expand').hidden=true
+$('expand').onclick=async()=>{
+  if(ad.requestFullscreen){
+    ad.controls=true
+    try{await ad.requestFullscreen()}catch{ad.controls=false}
+  }else ad.webkitEnterFullscreen()
+}
+document.addEventListener('fullscreenchange',()=>{ad.controls=document.fullscreenElement===ad})
+function show(key,t,play){
+  const changed=key!==current
+  const editing=key!=='29'
+  if(t===undefined) t=switching?frameToShow:Math.min(ad.currentTime,14.9583)
+  if(play===undefined) play=isPlaying()
+  if(changed){
+    current=key
+    ad.pause()
+    switching=true
+    frameToShow=t
+    wantPlay=play
+    ad.src=movie(key)
+    syncButtons()
+    if(play) playAd()
+  }else{
+    if(!play) {wantPlay=false;ad.pause()}
+    seek(t)
+    if(play)playAd()
+  }
+  $('v1').setAttribute('aria-pressed',String(!editing))
+  $('v2').setAttribute('aria-pressed',String(editing))
+  $('viewNote').textContent=(editing?'V2':'V1')+' / $'+key.slice(0,2)
+  buttons.forEach((b,i)=>{
+    const tag=library.recipes[key][i+1].replace(/b$/,'')
+    b.querySelector('img').src=thumbs[tag]
+    const dirty=quote.scenes.includes(i+1)
+    const label=dirty?(editing?'Updated':'Rebuild'):'Keep'
+    b.querySelector('small').textContent=label
+    b.classList.toggle('dirty',dirty)
+    b.classList.toggle('ready',editing&&dirty)
+    b.setAttribute('aria-label',nameOf(i)+' · '+label)
+    b.title=nameOf(i)
+  })
+  sceneAt(t)
+}
+const nameOf=i=>pad(i+1)+' '+names[i]+(i===2?' — replay voiceover':' — jump to shot')
+$('v1').onclick=()=>{show('29');$('toggleAd').classList.add('inspecting')}
+$('v2').onclick=()=>{if(queue.status==='ready')show(target);$('toggleAd').classList.add('inspecting')}
+function updateTech(){
+  const kept=check.filter(x=>x.identical)
+  $('byteTitle').textContent=kept.length+' of 5 scenes match exactly.'
+  $('byteText').textContent=target==='29'?'Both columns show the original cut. Select an edit to compare.':
+    (onlyLine(target)?'Only scene 3 changes. The price card stays intact.':'Scenes 3 and 5 change. The other three reuse the original video samples.')
+  const titles=['Scene','Original','Proposed','Result'].map(x=>'<span class="micro">'+x+'</span>').join('')
+  $('comparison').innerHTML=titles+check.map(x=>'<span>'+x.name+'</span><span class="hash">'+x.original.slice(0,10)+'</span><span class="hash">'+x.edit.slice(0,10)+'</span><span class="badge '+(x.identical?'':'diff')+'">'+(x.identical?'Same':'New')+'</span>').join('')
+  const parts=[['Source footage','clip'],['Voiceover','voice'],['Timed captions','captions'],['Price graphic','price'],['Scene composites','mix'],['Final export','export']]
+  const credits=(list,prefix)=>list.filter(j=>j.id.startsWith(prefix)).reduce((sum,j)=>sum+j.cost,0)
+  $('total').textContent=quote.cost+' of '+quote.fullCost+' simulated credits'
+  $('rows').innerHTML='<span class="micro">Work</span><span class="micro num">Full</span><span class="micro num">Edit</span>'+parts.map(([title,id])=>'<span>'+title+'</span><span class="num">'+credits(catalog,id)+'</span><span class="num edited">'+credits(quote.jobs,id)+'</span>').join('')
+  $('model').textContent='Model time: '+quote.seconds+'s for this edit vs '+quote.fullSeconds+'s for a full build. Independent jobs run in parallel. One successful pass, with no queue or transfer delays.'
+}
+let lastReport=null
+function setPlan(){
+  queue=new Queue()
+  queue.edit({price:$('price').checked?24:29,line:$('line').checked?lineB:base.line})
+  target=code(queue.target)
+  quote=queue.plan
+  check=compare(target)
+  delivery=[]
+  lastReport=null
+  elapsed=0
+  $('v2').disabled=true
+  $('line').disabled=$('price').disabled=false
+  $('late').disabled=true
+  $('race').parentElement.parentElement.classList.remove('success')
+  $('race').textContent='Finish an edit above, then send the original export back to the queue.'
+  $('jump').hidden=true
+  $('download').hidden=true
+  $('download').removeAttribute('href')
+  $('run').hidden=false
+  $('run').disabled=!quote.cost
+  $('run').querySelector('span').textContent=quote.cost?'Render changes':'No changes selected'
+  $('amount').textContent=quote.cost
+  $('saving').textContent=quote.cost?(100-quote.cost)+'% fewer credits':'Nothing to rebuild'
+  $('meter').style.width=quote.cost+'%'
+  $('msg').textContent=quote.cost?(quote.scenes.length===2?'2 scenes change':'1 scene changes')+' · All 5 source clips stay':'Choose a price or tagline change.'
+  $('hint').textContent='Select a scene to jump to it. Tap 03 to hear the line.'
+  show('29',onlyLine(target)?6.63:13.5,false)
+  $('toggleAd').classList.add('inspecting')
+  updateTech()
+}
+$('price').onchange=$('line').onchange=setPlan
+$('reset').onclick=()=>{$('price').checked=true;$('line').checked=false;setPlan()}
+const actions={price5:'Updating the price graphic',mix5:'Composing scene 5',voice3:'Replacing the voiceover',captions3:'Timing the captions',mix3:'Composing scene 3',export:'Assembling the MP4'}
+function run(){
+  if(!quote.cost || elapsed) return
+  $('run').disabled=$('price').disabled=$('line').disabled=true
+  const active=queue
+  function advance(){
+    if(queue!==active)return
+    for(const token of queue.ready()){
+      const job=quote.jobs.find(j=>j.id===token.id)
+      if(job.end>elapsed) continue
+      delivery.push({...token,seconds:elapsed,result:queue.complete(token)})
+    }
+    if(queue.status==='ready'){
+      if(code(queue.live)!==target) throw Error('Wrong revision')
+      $('line').disabled=$('price').disabled=false
+      $('jump').hidden=false
+      $('v2').disabled=false
+      $('run').hidden=true
+      $('download').href=movie(target)
+      $('download').download='KITE-'+target+'.mp4'
+      $('download').hidden=false
+      $('late').disabled=false
+      $('msg').textContent='V2 ready · 15 seconds · H.264 + AAC'
+      $('race').textContent='Version 2 is current. Try delivering the earlier export now.'
+      $('hint').textContent='Switch Original and Edited at the same frame. Tap 03 for voice, 05 for price.'
+      show(target,onlyLine(target)?6.63:13.5,false)
+      $('toggleAd').classList.add('inspecting')
+      $('download').focus({preventScroll:true})
+      if(matchMedia('(max-width:840px)').matches) $('lab').scrollIntoView({block:'start'})
+      return
+    }
+    const next=quote.jobs.filter(j=>j.end>elapsed).sort((a,b)=>a.end-b.end)[0]
+    $('run').querySelector('span').textContent=actions[next.id]+'…'
+    $('msg').textContent='Queue simulation · 4× speed · '+elapsed+' / '+quote.seconds+'s'
+    elapsed++
+    setTimeout(advance,250)
+  }
+  advance()
+}
+$('run').onclick=run
+$('late').onclick=()=>{
+  const old={id:'export',rev:1,attempt:1}
+  const result=queue.complete(old)
+  lastReport={...old,result,currentRevision:queue.rev,live:queue.live}
+  const ok=result==='stale'&&code(queue.live)===target
+  $('race').textContent=ok?'Blocked. Revision 1 is stale. Revision 2 still says “'+queue.live.line+'” and shows $'+queue.live.price+'.':'Unexpected delivery. Reset and try again.'
+  $('race').parentElement.parentElement.classList.toggle('success',ok)
+  $('late').disabled=true
+}
+$('receipt').onclick=()=>{
+  const receipt={demo:'Cutline / KITE',note:'Simulated jobs and credits. Encoded scene bytes compared locally. SHA-256 digests computed when packaging the assets.',original:base,proposed:queue.target,current:queue.live,stage:queue.status==='running'&&!elapsed?'preview':queue.status,scenes:check,fullBuild:catalog,edit:quote,jobResults:delivery,lateDelivery:lastReport}
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}))
+  a.download='KITE-'+target+'-comparison.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+setPlan()
+
+})();
+</script>
+</body>
+</html>
